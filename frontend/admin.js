@@ -1,4 +1,4 @@
-const API_BASE_URL = '';   // <── David: URL pública del servidor (ej: 'https://api.saanye.com')
+const API_BASE_URL = 'http://localhost:8000';   // <── David: URL pública del servidor (ej: 'https://api.saanye.com')
 const API = API_BASE_URL + '/api/v1';
 const API_TOKEN = '';       // <── David: token Bearer cuando active auth
 

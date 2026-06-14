@@ -1,24 +1,25 @@
 from contextlib import asynccontextmanager
 import os
+from pathlib import Path
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.api.v1.analytic import router as analytic_router
 from app.api.v1.ventas   import router as ventas_router
 from app.core.database   import close_pool
 
-# ── CORS ──────────────────────────────────────────────────────────────────────
-# David debe configurar FRONTEND_URL en el .env del servidor.
-# Ejemplo: FRONTEND_URL=https://dashboard-vendedoras-ad.vercel.app
-_FRONTEND_URL = os.getenv("FRONTEND_URL", "https://dashboard-vendedoras-ad.vercel.app")
+# Rutas para el frontend (local)
+_FRONTEND     = Path(__file__).parent.parent.parent / "frontend"
+_STATIC_DIR   = _FRONTEND
+_DASHBOARD    = _FRONTEND / "index.html"
 
-# Permitir localhost para desarrollo local
+# ── CORS ──────────────────────────────────────────────────────────────────────
+_FRONTEND_URL = os.getenv("FRONTEND_URL", "https://dashboard-vendedoras-ad.vercel.app")
 _ALLOWED_ORIGINS = [
-    _FRONTEND_URL,
-    "http://localhost:8000",
-    "http://localhost:3000",
-    "http://127.0.0.1:8000",
+    "*", # Permitir todo para el video local
 ]
 
 
@@ -29,26 +30,35 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Saanye CRM API",
-    description="Dashboard comercial Saanye — Zoftkrates ERP",
-    version="0.3.0",
+    title="Saanye CRM API (Modo Video)",
     lifespan=lifespan,
 )
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_ALLOWED_ORIGINS,
-    allow_methods=["GET", "POST", "OPTIONS"],
-    allow_headers=["*"],              # Incluye Authorization para JWT futuro
-    expose_headers=["Content-Length"],
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 # ── API routes ────────────────────────────────────────────────────────────────
 app.include_router(ventas_router,   prefix="/api/v1/ventas",     tags=["Ventas"])
 app.include_router(analytic_router, prefix="/api/v1/analytics",  tags=["Analytics"])
 
-# ── Health check (para Docker healthcheck y monitoreo de David) ───────────────
+# ── Static files — Solo para el video local ──────────────────────────────────
+app.mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static")
+
+# ── UI ────────────────────────────────────────────────────────────────────────
+@app.get("/", include_in_schema=False)
+async def serve_dashboard():
+    return FileResponse(str(_DASHBOARD))
+
+@app.get("/admin", include_in_schema=False)
+async def serve_admin():
+    return FileResponse(str(_FRONTEND / "admin.html"))
+
 @app.get("/health", tags=["Health"])
 async def health():
-    return {"status": "ok", "version": "0.3.0", "frontend": _FRONTEND_URL}
+    return {"status": "ok", "mode": "video"}
+
 

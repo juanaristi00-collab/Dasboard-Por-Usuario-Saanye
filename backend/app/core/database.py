@@ -15,9 +15,9 @@ async def get_pool() -> aiomysql.Pool:
             db=settings.DB_NAME_SAANYE,
             charset="utf8mb4",
             autocommit=True,
-            minsize=0,          # Crítico en Serverless para no dejar conexiones huérfanas
-            maxsize=2,          
-            connect_timeout=5,  # Si no conecta en 5 segundos, que falle rápido en lugar de colgar Vercel
+            minsize=1,          # Local: mantener 1 conexión caliente para evitar fallo en el primer clic
+            maxsize=2,
+            connect_timeout=30, # Local: la DB remota por VPN tarda en conectar; damos margen
         )
     return _pool
 

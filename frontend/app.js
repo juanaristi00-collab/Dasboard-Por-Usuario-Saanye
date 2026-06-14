@@ -6,7 +6,7 @@
 // Cuando David entregue la URL pública del servidor, reemplaza el string vacío:
 // Ejemplo: const API_BASE_URL = 'https://api.saanye.com';
 // Dejar vacío ('') significa que las peticiones van al mismo dominio (modo local).
-const API_BASE_URL = '';   // <── David: poner aquí la URL del servidor cuando esté listo
+const API_BASE_URL = 'http://localhost:8000';   // <── David: poner aquí la URL del servidor cuando esté listo
 const API = API_BASE_URL + '/api/v1';
 
 // ── Token JWT (Infraestructura de David) ─────────────────────────────────────
